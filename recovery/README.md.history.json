@@ -1,0 +1,27 @@
+[
+    {
+        "time":  "",
+        "session":  "agent-a46c370c0865a1039",
+        "kind":  "edit",
+        "replaceAll":  false,
+        "old":  "The knob is the one exception to a separate dark render: it is the same brushed-silver knob in both variants (owner, 2026-10-10: *\"the dark mode knobs look exactly like the light mode knobs but in dark mode\"*). A new control",
+        "new":  "The knob is the one exception to a separate dark render: it is the same knob in both variants (owner, 2026-10-10: *\"the dark mode knobs look exactly like the light mode knobs but in dark mode\"*), and since 2026-10-31 that knob is dark matte graphite with one thin Freally-green pointer (TASK-387D: *\"they have to be as good as these\"*; `11-Faders-and-Sliders.md` § 1b). A new control"
+    },
+    {
+        "time":  "2026-10-31T16:01:48.763Z",
+        "session":  "agent-a46c370c0865a1039",
+        "kind":  "read",
+        "startLine":  33,
+        "numLines":  1,
+        "totalLines":  109,
+        "content":  "- **The hardware set is this folder\u0027s, in every app, the exact same images.** `blender/fader.py` renders the faders, knobs, command keys, toggle keys, the horizontal slider\u0027s thumb and the pill on/off switch to `renders/hardware/{dark,light}`, with `hardware.json` holding every anchor. Every app copies them in byte for byte (Flipcopy\u0027s `npm run art:fader`, held by `--check`). Every app draws them with Freally Flipcopy\u0027s components, ported exactly: `src/components/{hardware,knob,mixer,button}`. Every button is one of these rendered keys, in its light and dark render, and keys that sit together share one width. The knob is the one exception to a separate dark render: it is the same brushed-silver knob in both variants (owner, 2026-10-10: *\"the dark mode knobs look exactly like the light mode knobs but in dark mode\"*). A new control is added here first, never in one app."
+    },
+    {
+        "time":  "2026-10-31T16:01:52.021Z",
+        "session":  "agent-a46c370c0865a1039",
+        "kind":  "edit",
+        "replaceAll":  false,
+        "old":  "The knob is the one exception to a separate dark render: it is the same brushed-silver knob in both variants (owner, 2026-10-10: *\"the dark mode knobs look exactly like the light mode knobs but in dark mode\"*). A new control",
+        "new":  "The knob is the one exception to a separate dark render: it is the same knob in both variants (owner, 2026-10-10: *\"the dark mode knobs look exactly like the light mode knobs but in dark mode\"*), and since 2026-10-31 that knob is dark matte graphite with one thin Freally-green pointer (TASK-387D: *\"they have to be as good as these\"*; `11-Faders-and-Sliders.md` § 1b). A new control"
+    }
+]

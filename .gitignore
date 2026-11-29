@@ -1,0 +1,11 @@
+# ⛔ Never committed: the raw intro samples and their local paths, and the code-signing key.
+intro-samples/
+signing/
+*.pfx
+*.p12
+*.key
+
+# Blender's backups and render logs
+*.blend1
+*.log
+__pycache__/
