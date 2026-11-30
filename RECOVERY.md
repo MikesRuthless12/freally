@@ -1,41 +1,46 @@
-# The Freally playbook, rebuilt (2026-11-29)
+# The Freally playbook, recovered (2026-11-29/30)
 
 This folder is the **Freally playbook**: the Blender scripts, their renders and the shared sets that every Freally app copies in byte for byte. The apps find it as `../Freally` beside their own folder, or at `FREALLY_PLAYBOOK_DIR`. Their gates `art:fader`, `art:ui-sfx`, `art:meters`, `cargo xtask sync-hardware` and `sync-os` read it.
 
-The original folder lived only on this PC and was lost on 2026-11-29, before it had ever been pushed. This repository is what could be put back. Each piece below says where it came from and whether it is exact.
+The original folder lived only on this PC. It was deleted on **2026-11-26, Thanksgiving night**, with the rest of `Havoc Software`. Two sources brought it back, and each piece below says which one, and how sure it is:
+
+- **Windows' System Restore snapshot of 2026-11-26 20:32**, about an hour before the loss. The SSD had already blanked many of the deleted files' blocks, so a file read from it is trusted only when it passes the checks: no blanked block, valid text, and line endings that don't change mid-file.
+- **Claude Code's own records of its sessions**: every whole-file backup, edit and read it made of a playbook file.
 
 ## What is here
 
-| Path | Came from | Exact? |
+| Path | Source | How sure |
 |---|---|---|
-| `renders/hardware/{dark,light}/hardware.json`, `*.webp` | Freally MIDI Master `public/ui/fader/` (the 2026-11-17 set; Oscillate and File Manager hold the same bytes) | ✅ byte for byte |
-| `renders/hardware/{dark,light}/*.png`, `frames/*.png` | Freally OS `assets/hardware/` (same `hardware.json` as above, so the same render) | ✅ byte for byte |
-| `renders/sfx/ui/*.wav`, `manifest.json` | Freally MIDI Master `public/ui/sfx/ui/` (identical in all seven apps) | ✅ byte for byte |
-| `ui-kit/src/fx/motion.json` | the apps' `src/fx/motion.json` (identical in six apps, and its SHA-256 is the one `renders/sfx/ui/manifest.json` names) | ✅ byte for byte |
-| `renders/meters/meters.json`, `*.webp` | Freally Oscillate `public/ui/meters/` (2026-11-15) | ✅ byte for byte |
-| `renders/os/os.json`, `{dark,light}/*.png` | Freally OS `assets/os/` | ✅ byte for byte |
-| `blender/os_mark.py` | written whole by a session on 2026-11-19 | ✅ as written then |
-| `11-Faders-and-Sliders.md` | a session's edit on 2026-10-31 (the whole text) | ✅ as of 2026-10-31 |
-| `blender/fader.py` | a session's whole-file read, 2026-10-31 15:37 | ⚠ **older than the renders**: see below |
+| `renders/hardware/{dark,light}/` (`hardware.json`, `*.webp`, `*.png`, `frames/`) | the apps' sealed copies (Freally MIDI Master `public/ui/fader/`, Freally OS `assets/hardware/`) | ✅ byte for byte against each app's manifest |
+| `renders/sfx/ui/`, `ui-kit/src/fx/motion.json` | the apps' copies (identical in every app that has them) | ✅ byte for byte |
+| `renders/meters/` | Freally Oscillate `public/ui/meters/` | ✅ byte for byte |
+| `renders/os/` | Freally OS `assets/os/` | ✅ byte for byte |
+| `blender/fader.py` | rebuilt from the records: the 2026-11-17 version that made the current renders | ✅ exact: the same size as the snapshot's record of the file, every recorded edit replayed |
+| `blender/os_mark.py` | the records (written whole on 2026-11-19) | ✅ exact, as above |
+| `blender/ui_sfx.py`, `blender/render_stills.py` | the snapshot | passes every check; nothing to compare it with |
+| Chapters `01`, `11`, `12`, `13` | the snapshot (`11` also from the records) | passes every check |
+| `rust/Cargo.toml`, `lib.rs`, `ui_bridge.rs`; `ui-kit/` (config, `src/fx/` bridge, homography, `GearKnob.tsx`, `HeatOrb.tsx`, `dotFont.ts`, `useFrameLoop.ts`, `main.tsx`, the assets' `.json`); the `renders/*/…json` and render logs | the snapshot | passes every check |
+| `.claude/skills/` (`dark-luxury-design`, `frontend-design`) | the snapshot, holes filled from the same skills in Freally Handscore | passes every check |
+| `blender/gear_knob.py`, `lamp.py`, `os_wallpaper_f.py` | the snapshot | ⚠ **partial:** each lost block is marked `⟦RECOVERY: N bytes … could not be recovered here⟧`. They don't run until finished |
 | `blender/copier.py`, `copier_sfx.py` | Freally Flipcopy `art/blender/` | ⚠ Flipcopy's copy, with the additions its `PATCHES.md` lists |
-| `recovery/*.history.json` | every read, edit and write the session records hold for a playbook file | the raw material for finishing the job |
+| `recovery/*.history.json` | every read, edit and write the records hold for a playbook file | the raw material for finishing the job |
 
-### `blender/fader.py` is not the version that made the current renders
+**On disk but never committed:** chapter `03`, chapter `17` and `ui-kit/src/fx/print/renderPrint.ts` came back from the snapshot as they were, but each names one of the scrubbed sample packs. They stay in the folder, and `.git/info/exclude` keeps them out of every commit. Reword them before they ever join the repo.
 
-This copy (982 lines) is from before the 2026-10-31 knob redesign. It makes 13 of the set's 31 pieces: no lamps, and no LED meter ladder. On 2026-11-17 the file had 1,379 lines. A session read 590 of them that day, and those reads are in `recovery/blender__fader.py.history.json` with their line ranges, together with the edits from both days. The renders it made are all here, byte for byte, so the apps lose nothing. Only re-rendering is affected until the script is finished. To finish it, rebuild the 1,109-line version of 2026-11-17 03:53 from the 2026-10-31 read and edits (the 03:53 reads check 680 of its lines), then the 1,379-line one from the 08:34 reads and the 270 lines added in between.
+## Still missing
 
-## What is still missing
+The SSD blanked these, and no other copy is on this PC:
 
-- **The guide's other chapters:** `README.md` (partial text in `recovery/README.md.history.json`), `01-Setup-Blender-and-Your-Pipeline.md`, and the chapters between `01` and `11` (`06` covers prints and `09` the sound player, as the apps cite them).
-- **Blender scripts:** `ui_sfx.py`, `os.py`, `os_wallpaper_f.py`, `lamp.py`, `vu_meter.py` (partial text in `recovery/`), `gear_knob.py`, `printer.py`.
-- **Renders no app copies:** `renders/lamp/`, `renders/meters/preview/`, `renders/os/wallpaper-f/`, `renders/video_audio/`, `renders/video_midi/` (the copier story `.blend` files and videos), and the PNGs behind the meters and the sounds.
-- **`ui-kit/`** apart from `motion.json`: `src/fx/print/clip.ts`, `src/fx/copier/CopyMachine.tsx`, `src/fx/` palette, `public/assets/media/test_clip.mid`. Flipcopy holds adapted versions, not copies.
+- **Chapters:** `README.md`, `02`, `04` to `10`, `14`, `15`, `16`, `18`. They were written in Claude Desktop chats, which still hold them: perhaps *Style research documentation*.
+- **Blender scripts:** `orb_passes.py`, `os.py`, `printer.py`, `vu_meter.py` (partial text in `recovery/`).
+- **The rest of `ui-kit/`:** `App.tsx`, `copier/CopyMachine.tsx`, `printer/MidiPrinter.tsx`, `room/RoomPad.tsx`, `orb/orbShaders.ts`, `print/clip.ts`, `print/loaders.ts`, `print/renderScreen.ts`, `sfx.ts`, `useKnobDrag.ts`, `useParam.ts`, `package-lock.json`, `tools/shoot.py`.
+- **`ui-kit/public/assets/`:** most images and sounds (blanked or damaged). Damaged copies are kept on the owner's recovery drive, not here.
 - **`rust/clip.rs`, `rust/sfx.rs`:** Flipcopy and Unloop hold adapted versions, not copies.
-- **`images/`:** the Freally logo sources (`Freally Bugs/icons/make_icons.py` reads them).
+- **`images/`:** the logo sources.
 
 ## Never in this repository
 
-- ⛔ `intro-samples/`: the raw samples and their local paths (`samples.json`). Only each app's mixed `intro.wav` is committed, in the app.
-- ⛔ `signing/`: the code-signing certificate (`freally-shell.pfx`) is a private key. It was lost with the folder; a new one has to be issued.
+- ⛔ `intro-samples/`: the raw samples and their paths. They live in `%LOCALAPPDATA%\freally\intro-samples\`, which was never lost. Only each app's mixed `intro.wav` is committed, in the app.
+- ⛔ `signing/`: keys. (`freally-shell.pfx` is Freally File Manager's certificate, safe in `%LOCALAPPDATA%\Freally\signing\`.)
 
 Both are in `.gitignore`.

@@ -15,6 +15,10 @@ same tile serves both themes (its black glass is its own).
 Run (headless; the Store build runs through its launcher):
   blender -b --factory-startup --python os_mark.py -- [--master <png>] [--px 28]
 Writes renders/os/{dark,light}/mark.png and the `mark` piece in renders/os/os.json.
+
+The screensavers' F (TASK-077C) comes the same way from the F the wallpaper
+script cut from the master (renders/os/wallpaper-f/final/f_cut.png: the glass
+gone, its glow made again from the shape): `saver_f`, 128 px wide.
 """
 
 import bpy, json, os, sys
@@ -32,6 +36,8 @@ def arg(name, default):
 
 MASTER = arg("--master", os.path.join(HERE, "..", "..", "Freally OS", "images", "freally-icon.png"))
 PX = int(arg("--px", "28"))
+F_CUT = arg("--f-cut", os.path.join(HERE, "..", "renders", "os", "wallpaper-f", "final", "f_cut.png"))
+SAVER_W = 128
 
 
 def srgb_to_linear(c):
@@ -55,33 +61,50 @@ def weights(n_in, n_out):
     return w
 
 
-img = bpy.data.images.load(MASTER)
-img.colorspace_settings.name = "Non-Color"  # the stored values, as stored
-w, h = img.size
-px = np.array(img.pixels[:], dtype=np.float64).reshape(h, w, 4)
-rgb, alpha = srgb_to_linear(px[..., :3]), px[..., 3:4]
-pre = np.concatenate([rgb * alpha, alpha], axis=2)
-n = PX * SCALE
-wy, wx = weights(h, n), weights(w, n)
-small = np.einsum("oi,ijc,pj->opc", wy, pre, wx)
-a = small[..., 3:4]
-colour = np.where(a > 1e-6, small[..., :3] / np.maximum(a, 1e-6), 0.0)
-out = np.concatenate([linear_to_srgb(colour), np.clip(a, 0.0, 1.0)], axis=2)
+def shrink(path, w_out, h_out):
+    """The picture at `path`, area-averaged to w_out x h_out in linear light,
+    alpha premultiplied; as (h, w, 4) sRGB floats, rows bottom-up."""
+    img = bpy.data.images.load(path)
+    img.colorspace_settings.name = "Non-Color"  # the stored values, as stored
+    w, h = img.size
+    px = np.array(img.pixels[:], dtype=np.float64).reshape(h, w, 4)
+    rgb, alpha = srgb_to_linear(px[..., :3]), px[..., 3:4]
+    pre = np.concatenate([rgb * alpha, alpha], axis=2)
+    wy, wx = weights(h, h_out), weights(w, w_out)
+    # Rows, then columns: two matrix products.
+    rows = (wy @ pre.reshape(h, w * 4)).reshape(h_out, w, 4)
+    small = np.einsum("pj,ojc->opc", wx, rows, optimize=True)
+    a = small[..., 3:4]
+    colour = np.where(a > 1e-6, small[..., :3] / np.maximum(a, 1e-6), 0.0)
+    return px, np.concatenate([linear_to_srgb(colour), np.clip(a, 0.0, 1.0)], axis=2)
 
-for variant in ("dark", "light"):
-    path = os.path.join(OUT, variant, "mark.png")
-    o = bpy.data.images.new(f"mark_{variant}", n, n, alpha=True)
-    o.colorspace_settings.name = "Non-Color"
-    o.pixels = out.astype(np.float32).ravel().tolist()
-    o.filepath_raw = path
-    o.file_format = "PNG"
-    o.save()
-    print("OS_MARK", variant, path, n, "px")
+
+def write(name, out):
+    h_out, w_out = out.shape[:2]
+    for variant in ("dark", "light"):
+        path = os.path.join(OUT, variant, name + ".png")
+        o = bpy.data.images.new(f"{name}_{variant}", w_out, h_out, alpha=True)
+        o.colorspace_settings.name = "Non-Color"
+        o.pixels = out.astype(np.float32).ravel().tolist()
+        o.filepath_raw = path
+        o.file_format = "PNG"
+        o.save()
+
+
+n = PX * SCALE
+px, out = shrink(MASTER, n, n)
+write("mark", out)
+fimg = bpy.data.images.load(F_CUT)
+fw, fh = fimg.size
+saver_h = round(SAVER_W * fh / fw)
+_, fout = shrink(F_CUT, SAVER_W * SCALE, saver_h * SCALE)
+write("saver_f", fout)
 
 meta_path = os.path.join(OUT, "os.json")
 with open(meta_path) as f:
     meta = json.load(f)
 meta.setdefault("pieces", {})["mark"] = {"w": PX, "h": PX, "scale": SCALE, "slice": [0, 0, 0, 0]}
+meta["pieces"]["saver_f"] = {"w": SAVER_W, "h": saver_h, "scale": SCALE, "slice": [0, 0, 0, 0]}
 with open(meta_path, "w") as f:
     json.dump(meta, f, indent=2, sort_keys=True)
 # The check: the mark's mean (raw, alpha-weighted) against the master's.

@@ -1,0 +1,19 @@
+# Stand-alone check crate for the Freally FX bridge files.
+# `cargo test` here compiles ui_bridge.rs, sfx.rs and clip.rs against your nih-plug fork.
+# In a product, copy the .rs files into plugin/src/ instead (see 16-Wiring-to-Rust.md).
+[package]
+name = "freally-fx-bridge"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+path = "lib.rs"
+
+[dependencies]
+serde_json = "1"
+
+[dependencies.nih_plug]
+git = "https://github.com/MikesRuthless12/nih-plug.git"
+rev = "10bac6da816c6b95041cb6698d74eb465f60341f"
+default-features = false

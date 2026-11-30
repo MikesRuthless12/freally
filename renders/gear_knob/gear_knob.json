@@ -1,0 +1,16 @@
+{
+  "frames": 16,
+  "cols": 4,
+  "rows": 4,
+  "framePx": 512,
+  "scallops": 24,
+  "periodDeg": 15.0,
+  "stepDeg": 0.9375,
+  "frameDirection": "clockwise",
+  "accent": "#79d920",
+  "files": {
+    "atlas": "body_atlas.webp",
+    "pointer": "pointer.webp",
+    "shadow": "shadow.webp"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "radiiNdc": {
+    "orb": 0.625,
+    "socket": 0.675,
+    "trackIn": 0.6875,
+    "trackOut": 0.7749999999999999,
+    "bezel": 0.8875,
+    "rim": 0.9375
+  },
+  "sizePx": 1024,
+  "seed": 7.0,
+  "files": {
+    "color": "orb_color.png",
+    "data": "orb_data.png",
+    "bezel": "bezel.png"
+  }
+}

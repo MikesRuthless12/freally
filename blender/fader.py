@@ -18,12 +18,20 @@ transparent film, so each app's ground shows through and its code moves them:
                         2026-10-06: "gray and thin in width and longer in
                         height ... like the ones in FL Studio")
   fader_cap_shadow.png  the cap's soft shadow on the plate (it moves with the cap)
-  knob_atlas.png        a console knob's body: 16 frames over ONE knurl period
-                        (the lights stay fixed, as under a real lamp). The
-                        SAME knob in both variants - a brushed-silver cap on a
-                        dark body - since 2026-10-10 (KNOB_AS_LIGHT below)
-  knob_pointer.png      the knob's lime indicator line alone (rotated in CSS)
-  knob_shadow.png       the knob's contact shadow
+  knob_atlas.png        the knob's body (owner, 2026-10-31, TASK-387D: "they
+                        have to be as good as these"): dark matte graphite, a
+                        fine rounded top edge catching a soft rim light as a
+                        thin crescent, a gently domed face a shade lighter -
+                        an original knob, no knurl, no brushing, no chrome.
+                        The SAME dark knob in both variants (his answer: "like
+                        real hardware on a light panel"). Smooth, under lamps
+                        that never move, so its 16 frames (the format's: 9
+                        degrees over 16) are ONE render, copied; the atlas's
+                        WebP is lossless, so its dark gradient never blocks
+  knob_pointer.png      its one thin pointer line alone, in the accent - Freally
+                        green in every app - turned in CSS
+  knob_shadow.png       its deep, soft contact shadow, shot 76/62.5 wider than
+                        the body because every app draws it that much larger
   button_atlas.png      a command key: rest, hover, then the press - the cap
                         travels down, its shadow tightens, a light ring blooms
                         from where it was struck - as frames (9-sliced in CSS)
@@ -38,6 +46,31 @@ transparent film, so each app's ground shows through and its code moves them:
   switch_knob.png       and the round knob that slides along it, with its
                         shadow (switch_knob_shadow.png) - owner, 2026-10-06.
                         ON and OFF are the page's words, so they translate
+  meter_cell_<off|on>_<green|yellow|red>.png
+                        THE METER (owner, 2026-11-16: "can you ensure that all
+                        my meters and anything else that can use blender to look
+                        and feel "ULTRA-REALISTIC" can do so within these apps,
+                        across the entire fleet?"): one LED of a peak meter's
+                        ladder in its louvered black mask, a tile one cell and
+                        the gap above it tall (the fleet plot kit's ladder: a
+                        4 px cell, a 2 px gap), stamped up the ladder by the
+                        page (repeat-y). Unlit, a lens keeps its tint as a real
+                        one does; lit, it burns with a hot core and bleeds a
+                        little light into its gap. Green, yellow and red: the
+                        page lights the cells the engine's level reaches and
+                        prints the figure beside them. The SAME tiles in both
+                        variants: an LED window is dark on any panel
+  meter_cell_<off|on>_<colour>_across.png
+                        the same LEDs for a meter that runs left to right: each
+                        cell on its side, its gap after it
+  meter_bezel.png       the ladder's housing: an anodized frame round a window
+                        sunk in it (its shadow falls on the cells), 9-sliced
+  meter_glass.png       the window's glass alone, black with its reflections,
+                        laid over the cells with mix-blend-mode: screen
+  lamp_<off|on|warn|stop>.png
+                        a panel's state lamp: a domed lens in an anodized ring,
+                        smoked when off, lit green, amber or red; 8 px across in
+                        a 10 px tile (its ring's shadow round it)
   hardware.json         every size, anchor, travel and scale mark the code reads
 
 Every PNG also gets a WebP beside it (alpha kept): the apps ship the WebPs.
@@ -50,8 +83,9 @@ JSON records each one's pixel row - the art and the code share one table.
 Run from a terminal:
   blender -b --factory-startup --python fader.py -- --out <dir> [--variant dark|light]
           [--bg 090c09] [--accent 79d920] [--samples 64] [--gpu]
+          [--only fader,knob,button,toggle,slider,switch,meter,lamp]   (the rest left as rendered)
 """
-import bpy, bmesh, math, os, sys, json
+import bpy, bmesh, math, os, shutil, sys, json
 from mathutils import Vector
 
 # ----------------------------------------------------------------- settings
@@ -76,7 +110,6 @@ MARKS = [6, 0, -10, -20, -30, -40, -60, None]     # None: the bottom, -inf
 PX_PER_UNIT = 300                                   # every fader layer: one scale
 TRAVEL = 2.0                                        # the cap's centre moves 2.0 units
 KNOB_PX = 256
-KNOB_KNURLS = 40
 KNOB_FRAMES = 16
 BUTTON_PX_PER_UNIT = 200
 BUTTON_PRESS_FRAMES = 6
@@ -443,26 +476,63 @@ def mat_emissive(name, rgba, strength):
     nt.links.new(p.outputs[0], out.inputs["Surface"])
     return m
 
-# ONE KNOB IN BOTH VARIANTS (owner, 2026-10-10: "ensure that the dark mode knobs
-# look exactly like the light mode knobs but in dark mode ... it's for all apps").
-# The dark variant's black body under a black cap read as one flat black disc,
-# where the light knob is a brushed-silver cap framed by its dark body. So the
-# knob is rendered the light way in BOTH variants: its materials and its studio
-# (the light ground and sky its metal reflects) never follow VARIANT. Everything
-# else in the set still does. renders/hardware/dark/knob_* are therefore the
-# light render's bytes.
-KNOB_AS_LIGHT = True
-LIGHT_BG = "eef1ec"
+# THE KNOB: DARK GRAPHITE WITH A GREEN POINTER, THE SAME IN BOTH VARIANTS
+# (owner, 2026-10-31, TASK-387D: "they have to be as good as these", pointing
+# at a commercial plugin's knobs; never that plugin's artwork, shape or name).
+# An original knob in that style: a dark matte graphite body, a fine rounded
+# top edge catching a soft rim light, a gently domed face a shade lighter than
+# the edge, a deep soft contact shadow, and one thin pointer line in Freally
+# green. His answers: the pointer is Freally green in every app; a thin value
+# arc stays (the page draws it); THE SAME DARK KNOB IN BOTH THEMES, "like real
+# hardware on a light panel" - so its materials and its studio never follow
+# VARIANT, and renders/hardware/{dark,light}/knob_* are the same pixels - the
+# shipped WebPs the same bytes; a PNG Blender rendered differs only in its
+# render-time stamp (its shadow is black with alpha, so it deepens on a light
+# ground by itself).
+# Earlier (2026-10-10) the knob was a brushed-silver cap on a dark body, also
+# one render for both variants: the rule "one knob in both" stands.
+KNOB_STUDIO_BG = "0b0b0c"      # the dark, neutral studio its satin reflects
 
 def mat_knob():
-    dark = DARK and not KNOB_AS_LIGHT
-    tone = (0.03, 0.031, 0.034, 1) if dark else (0.2, 0.205, 0.21, 1)
-    return principled("FX_KnobBody", tone, metallic=1.0, rough=0.3, aniso=0.85, radial=True)[0]
+    """The body's edge: a near-black graphite satin, a hair warm. Smooth (no
+    knurl, no brushing, no chrome): the rounded top edge takes the rim light
+    as a soft crescent, and a fine grain keeps the dark gradients from banding."""
+    m, nt, p = principled("FX_KnobBody", (0.0125, 0.0122, 0.0118, 1), rough=0.36)
+    set_in(p, ["Specular IOR Level", "Specular"], 0.55)
+    _knob_grain(nt, p, 0.012)
+    return m
 
 def mat_knob_cap():
-    dark = DARK and not KNOB_AS_LIGHT
-    tone = (0.07, 0.072, 0.078, 1) if dark else (0.62, 0.63, 0.65, 1)
-    return principled("FX_KnobCap", tone, metallic=1.0, rough=0.24, aniso=0.9, radial=True)[0]
+    """The face: the same graphite a shade lighter and softer, so the domed top
+    reads as a cap with a gentle radial sheen from the softbox above it."""
+    m, nt, p = principled("FX_KnobCap", (0.025, 0.0245, 0.024, 1), rough=0.58)
+    set_in(p, ["Specular IOR Level", "Specular"], 0.5)
+    _knob_grain(nt, p, 0.01)
+    return m
+
+def _knob_grain(nt, p, strength):
+    """A bead-blasted grain: fine noise into the bump, too small to see as
+    texture, enough to dither a dark satin's gradient."""
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    noise = nt.nodes.new("ShaderNodeTexNoise")
+    set_in(noise, "Scale", 420.0)
+    set_in(noise, "Detail", 2.0)
+    bump = nt.nodes.new("ShaderNodeBump")
+    set_in(bump, "Strength", strength)
+    nt.links.new(tc.outputs["Object"], noise.inputs["Vector"])
+    nt.links.new(noise.outputs["Fac"], sock(bump, "Height"))
+    nt.links.new(bump.outputs["Normal"], sock(p, "Normal"))
+
+def mat_knob_pointer():
+    """The pointer: the accent as pure emission, so the line renders as the
+    accent itself (#79d920 under the Standard view) whatever the lamps do -
+    the same green as the page's value arc in the dark theme."""
+    m, nt, out = new_material("FX_KnobPointer")
+    em = nt.nodes.new("ShaderNodeEmission")
+    set_in(em, "Color", hex_rgba(ACCENT))
+    set_in(em, "Strength", 1.0)
+    nt.links.new(em.outputs[0], out.inputs["Surface"])
+    return m
 
 def mat_key():
     """A command key's cap: a soft-touch, slightly glossy polymer."""
@@ -674,69 +744,151 @@ def render_fader():
     return out
 
 # ----------------------------------------------------------------- the knob
-def knurled(n, r_out=1.0, depth=0.035, per=12):
-    pts, total = [], n * per
-    for i in range(total):
-        th = i / total * 2 * math.pi
-        phi = (i / per) % 1.0
-        r = r_out - depth * (0.5 - 0.5 * math.cos(phi * 2 * math.pi))
-        pts.append((r * math.cos(th), r * math.sin(th)))
+KNOB_R      = 1.12         # the body's radius: 2.24 of the 2.8 frame (bodyShare 0.8, as before)
+KNOB_H      = 0.46         # the top face's rim height
+KNOB_FILLET = 0.085        # the rounded top edge that catches the rim light
+KNOB_DOME   = 0.07         # how far the face's centre stands above its rim
+KNOB_POINTER = (0.34, 0.95, 0.1)   # the line: from r, to r, its width (units)
+KNOB_FRAME  = 2.8          # the camera's ortho width
+KNOB_SHADOW_DRAWN = 0.76 / 0.625   # how much larger the apps draw the shadow layer than the body's
+
+def lathe(name, profile, segs=256):
+    """A smooth solid of revolution about Z from a profile of (r, z) points,
+    the first at r = 0 (the top's centre) and the last at r = 0 (the bottom's)."""
+    bm = bmesh.new()
+    top = bm.verts.new((0.0, 0.0, profile[0][1]))
+    bottom = bm.verts.new((0.0, 0.0, profile[-1][1]))
+    rings = []
+    for r, z in profile[1:-1]:
+        rings.append([bm.verts.new((r * math.cos(2 * math.pi * i / segs),
+                                    r * math.sin(2 * math.pi * i / segs), z)) for i in range(segs)])
+    for i in range(segs):
+        j = (i + 1) % segs
+        bm.faces.new((top, rings[0][i], rings[0][j]))
+        for k in range(len(rings) - 1):
+            bm.faces.new((rings[k][i], rings[k + 1][i], rings[k + 1][j], rings[k][j]))
+        bm.faces.new((rings[-1][i], bottom, rings[-1][j]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    for f in bm.faces:
+        f.smooth = True
+    return mesh_obj(name, bm)
+
+def knob_profile():
+    """The knob's section, centre to rim to foot: a gently domed face (its
+    slope dies to nothing at the rim, so the face runs into the rounded edge
+    without a line), a quarter-round top edge, a straight wall, a small foot
+    chamfer, then the bottom."""
+    R, H, f, d = KNOB_R, KNOB_H, KNOB_FILLET, KNOB_DOME
+    rf = R - f
+    prof = [(0.0, H + d)]
+    for i in range(1, 49):
+        u = i / 48
+        prof.append((rf * u, H + d * (1 - u * u) ** 2))
+    for i in range(1, 33):
+        a = math.radians(90 - 90 * i / 32)
+        prof.append((rf + f * math.cos(a), H - f + f * math.sin(a)))
+    prof += [(R, 0.03), (R - 0.03, 0.0), (0.0, 0.0)]
+    return prof
+
+def stadium(w, y0, y1, n=24):
+    """A flat capsule along +Y from y0 to y1, w wide: the pointer's outline."""
+    r = w / 2
+    pts = [(r * math.cos(math.pi * i / n), y1 + r * math.sin(math.pi * i / n)) for i in range(n + 1)]
+    pts += [(r * math.cos(math.pi + math.pi * i / n), y0 + r * math.sin(math.pi + math.pi * i / n)) for i in range(n + 1)]
     return pts
 
+def knob_lights(sc):
+    """The knob's own studio, the same in both variants: a softbox high and a
+    little behind (the domed face's sheen, brightest toward the top, and the
+    deep soft contact shadow falling forward - it never covers the zenith, so
+    the edge is not ringed all round), a long thin strip low behind the knob
+    that only glossy rays see (the rim's bright crescent along the top edge,
+    fading round the sides), and a faint cool strip in front (a whisper along
+    the bottom edge). Returns the two strips: the shadow pass leaves them out."""
+    area_light(sc, "KnobSoftbox", (0.0, 2.3, 4.2), (0, 0, 0.3), 2.4, 48)
+    rim = area_light(sc, "KnobRim", (0.0, 3.4, 1.25), (0, 0, KNOB_H), 1.0, 520)
+    rim.data.shape = "RECTANGLE"
+    rim.data.size, rim.data.size_y = 5.2, 0.3
+    rim.visible_diffuse = False
+    kick = area_light(sc, "KnobKick", (0.0, -3.4, 1.0), (0, 0, KNOB_H), 1.0, 3, (0.86, 0.92, 1.0))
+    kick.data.shape = "RECTANGLE"
+    kick.data.size, kick.data.size_y = 4.0, 0.18
+    kick.visible_diffuse = False
+    return rim, kick
+
 def render_knob():
+    """The knob's three layers on one camera: the body (the atlas), the pointer
+    alone (the page turns it) and the contact shadow alone. The body is smooth
+    and the lamps stand still, so it looks the same at every turn: its 16 atlas
+    frames are ONE render, copied - no frame-to-frame noise to shimmer as it
+    turns - and the period the atlas keeps (9 degrees over 16 frames) is the
+    format every app's code reads, unchanged."""
     sc = fresh_scene("FX_Knob", KNOB_PX, KNOB_PX)
-    if KNOB_AS_LIGHT:
-        world(sc, dark=False, bg_hex=LIGHT_BG)   # the light studio, in both variants
-    studio_lights(sc)
-    H = 0.42
-    body = link(sc, prism("KnobBody", knurled(KNOB_KNURLS), 0.0, H))
+    world(sc, dark=True, bg_hex=KNOB_STUDIO_BG)      # its own studio, in both variants
+    glints = knob_lights(sc)
+    body = link(sc, lathe("KnobBody", knob_profile(), 256))
     body.data.materials.append(mat_knob())
-    bevel(body, 0.04, 5, 28)
-    skirt = link(sc, prism("Skirt", circle(1.12, 192), 0.0, 0.06), body)
-    skirt.data.materials.append(mat_knob())
-    bevel(skirt, 0.02, 3, 30)
-    cap = link(sc, prism("Cap", circle(0.8, 192), H - 0.01, H + 0.05), body)
-    cap.data.materials.append(mat_knob_cap())
-    bevel(cap, 0.025, 4, 30)
-    pointer = link(sc, box("Pointer", 0.07, 0.62, 0.012, y=0.46, z=H + 0.05))
-    pointer.data.materials.append(mat_emissive("FX_KnobPointer", hex_rgba(ACCENT), 0.55))
+    body.data.materials.append(mat_knob_cap())
+    face_r = KNOB_R - KNOB_FILLET - 1e-6
+    for poly in body.data.polygons:                   # the face's polygons take the cap
+        c = poly.center
+        if c.z > KNOB_H - 1e-4 and math.hypot(c.x, c.y) <= face_r:
+            poly.material_index = 1
+    r0, r1, w = KNOB_POINTER
+    pointer = link(sc, prism("Pointer", stadium(w, r0, r1), KNOB_H + KNOB_DOME + 0.004, KNOB_H + KNOB_DOME + 0.008))
+    pointer.data.materials.append(mat_knob_pointer())
     floor = shadow_catcher(sc)
     cd = bpy.data.cameras.new("Cam")
     cd.type = "ORTHO"
-    cd.ortho_scale = 2.8
+    cd.ortho_scale = KNOB_FRAME
     cam = link(sc, bpy.data.objects.new("Cam", cd))
     cam.location = (0, 0, 10)
     sc.camera = cam
-    kids = [body] + list(body.children)
-    period = 360.0 / KNOB_KNURLS
+    period = 9.0                                       # the format's: 16 frames over 9 degrees
     step = period / KNOB_FRAMES
     pointer.hide_render = True
     floor.hide_render = True
-    frames = []
-    for k in range(KNOB_FRAMES):
-        body.rotation_euler.z = -math.radians(k * step)
-        frames.append(render_to(sc, os.path.join(OUT, "frames", f"knob_{k:02d}.png")))
-    body.rotation_euler.z = 0.0
-    for o in kids:
-        o.visible_camera = False
+    first = render_to(sc, os.path.join(OUT, "frames", "knob_00.png"))
+    frames = [first]
+    for k in range(1, KNOB_FRAMES):
+        path = os.path.join(OUT, "frames", f"knob_{k:02d}.png")
+        shutil.copyfile(first, path)
+        frames.append(path)
+    body.visible_camera = False
     pointer.hide_render = False
     pointer_png = render_to(sc, os.path.join(OUT, "knob_pointer.png"))
     pointer.hide_render = True
+    # the shadow: the softbox alone casts it, onto the catcher, with no sky haze.
+    # Every app draws this layer at 76% of the knob's box against the body's
+    # 62.5% (Flipcopy's knob.css, ported to every app), so it is shot that much
+    # wider: drawn there, it lands under the body at the body's own scale, and
+    # its penumbra fades out well inside its frame.
+    # Four times the samples: the far penumbra stays clean, never speckled.
+    cd.ortho_scale = KNOB_FRAME * KNOB_SHADOW_DRAWN
+    sc.cycles.samples = SAMPLES * 4
     floor.hide_render = False
+    for g in glints:
+        g.hide_render = True
     world_light(sc, 0.0)
     shadow_png = render_to(sc, os.path.join(OUT, "knob_shadow.png"))
     world_light(sc, 1.0)
-    for o in kids:
-        o.visible_camera = True
+    for g in glints:
+        g.hide_render = False
+    sc.cycles.samples = SAMPLES
+    cd.ortho_scale = KNOB_FRAME
+    body.visible_camera = True
     rows, fw, fh = pack_atlas(frames, 4, os.path.join(OUT, "knob_atlas.png"))
-    for p in (os.path.join(OUT, "knob_atlas.png"), pointer_png, shadow_png):
+    # the body's WebP is lossless (quality 100): a lossy one blocks the dark
+    # satin's gradient, and the 16 copies of one frame cost lossless next to nothing
+    to_webp(sc, os.path.join(OUT, "knob_atlas.png"), quality=100)
+    for p in (pointer_png, shadow_png):
         to_webp(sc, p)
     return {
         "atlas": "knob_atlas.webp", "pointer": "knob_pointer.webp", "shadow": "knob_shadow.webp",
         "frames": KNOB_FRAMES, "cols": 4, "rows": rows, "framePx": KNOB_PX,
         "periodDeg": period, "stepDeg": step, "frameDirection": "clockwise",
-        # the visible knob's diameter, as a share of the frame (skirt 2.24 of 2.8)
-        "bodyShare": round(2.24 / 2.8, 4),
+        # the visible knob's diameter, as a share of the frame (2.24 of 2.8)
+        "bodyShare": round(2 * KNOB_R / KNOB_FRAME, 4),
     }
 
 # ----------------------------------------------------------------- the button
@@ -951,6 +1103,319 @@ def render_switch():
     out["knobPx"] = round(2 * SWITCH_KNOB_R * SWITCH_PPU, 2)
     return out
 
+# ----------------------------------------------------------------- the meter
+# One unit is 10 page px; every meter layer is rendered at METER_SCALE device px a page px.
+METER_SCALE = 4
+METER_PPU = 10 * METER_SCALE
+METER_CELL, METER_GAP = 0.4, 0.2                    # the plot kit's ladder: 4 px and 2 px
+METER_PITCH = METER_CELL + METER_GAP
+METER_TILE_W = 1.2                                  # 12 px across: the page stretches it to its own
+LED_W, LED_H = 1.02, 0.3                            # the lens inside its cell
+LED_COLOURS = {"green": ACCENT, "yellow": "f5cf3a", "red": "ff3b30"}
+METER_ZONES = {"yellowFromDb": -12, "redFromDb": -3}  # where a ladder's cells turn (dBFS)
+BEZEL_W, BEZEL_H = 2.4, 6.0                         # the reference housing: 24 x 60 px
+BEZEL_RIM = 0.5                                     # its frame, each side: 5 px
+WINDOW_W, WINDOW_H = BEZEL_W - 2 * BEZEL_RIM, BEZEL_H - 2 * BEZEL_RIM
+METER_MARGIN = 0.6                                  # round the housing, for its shadow to fade
+
+def mat_meter_mask():
+    # The louvered mask the lenses sit in: a black, slightly sheened polymer, the same
+    # in both variants.
+    m, nt, p = principled("FX_MeterMask", (0.0025, 0.0027, 0.003, 1), rough=0.82)
+    set_in(p, ["Specular IOR Level", "Specular"], 0.25)
+    _knob_grain(nt, p, 0.01)
+    return m
+
+def mat_led(hex_colour, lit):
+    # A lens. Unlit: its tinted, glossy polymer, dark (a real lens keeps its tint). Lit: the
+    # light itself, hottest at the centre (a spherical gradient over the lens, through a ramp
+    # from the colour to the colour paled toward white).
+    tint = hex_rgba(hex_colour)
+    if not lit:
+        dim = tuple(c * 0.05 for c in tint[:3]) + (1,)
+        m, nt, p = principled("FX_LedOff_" + hex_colour, dim, rough=0.2, coat=0.5)
+        set_in(p, ["Coat Roughness", "Clearcoat Roughness"], 0.06)
+        set_in(p, ["Emission Color", "Emission"], tint)
+        set_in(p, "Emission Strength", 0.012)
+        return m
+    m, nt, out = new_material("FX_LedOn_" + hex_colour)
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    mp = nt.nodes.new("ShaderNodeMapping")
+    mp.inputs["Location"].default_value = (-1.0, -1.0, 0.0)
+    mp.inputs["Scale"].default_value = (2.0, 2.0, 0.0)
+    grad = nt.nodes.new("ShaderNodeTexGradient")
+    grad.gradient_type = "SPHERICAL"
+    ramp = nt.nodes.new("ShaderNodeValToRGB")
+    pale = tuple(c + (1.0 - c) * 0.22 for c in tint[:3]) + (1,)
+    ramp.color_ramp.elements[0].position = 0.0
+    ramp.color_ramp.elements[0].color = tuple(c * 0.62 for c in tint[:3]) + (1,)
+    ramp.color_ramp.elements[1].position = 0.92
+    ramp.color_ramp.elements[1].color = pale
+    # ⚠ The light alone: a lamp's reflection over a lit lens washed its colour to a pastel.
+    em = nt.nodes.new("ShaderNodeEmission")
+    set_in(em, "Strength", 1.05)
+    nt.links.new(tc.outputs["Generated"], mp.inputs["Vector"])
+    nt.links.new(mp.outputs["Vector"], grad.inputs["Vector"])
+    nt.links.new(grad.outputs["Fac"], ramp.inputs["Fac"])
+    nt.links.new(ramp.outputs["Color"], sock(em, "Color"))
+    nt.links.new(em.outputs[0], out.inputs["Surface"])
+    return m
+
+def mat_led_halo(hex_colour):
+    # The light a lit lens bleeds into the mask round it: emission fading to nothing (a
+    # spherical gradient mixing emission with a transparent surface).
+    m, nt, out = new_material("FX_LedHalo_" + hex_colour)
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    mp = nt.nodes.new("ShaderNodeMapping")
+    mp.inputs["Location"].default_value = (-1.0, -1.0, 0.0)
+    mp.inputs["Scale"].default_value = (2.0, 2.0, 0.0)
+    grad = nt.nodes.new("ShaderNodeTexGradient")
+    grad.gradient_type = "SPHERICAL"
+    curve = nt.nodes.new("ShaderNodeMath")
+    curve.operation = "POWER"
+    curve.inputs[1].default_value = 2.2
+    nt.links.new(tc.outputs["Generated"], mp.inputs["Vector"])
+    nt.links.new(mp.outputs["Vector"], grad.inputs["Vector"])
+    nt.links.new(grad.outputs["Fac"], curve.inputs[0])
+    em = nt.nodes.new("ShaderNodeEmission")
+    set_in(em, "Color", hex_rgba(hex_colour))
+    set_in(em, "Strength", 0.55)
+    clear = nt.nodes.new("ShaderNodeBsdfTransparent")
+    mix = nt.nodes.new("ShaderNodeMixShader")
+    nt.links.new(curve.outputs[0], mix.inputs["Fac"])
+    nt.links.new(clear.outputs[0], mix.inputs[1])
+    nt.links.new(em.outputs[0], mix.inputs[2])
+    nt.links.new(mix.outputs[0], out.inputs["Surface"])
+    return m
+
+def mat_meter_bezel():
+    # The housing: anodized aluminium, finely brushed, dark on the dark panel, a satin gray
+    # on the light one.
+    tone = (0.012, 0.013, 0.014, 1) if DARK else (0.30, 0.31, 0.32, 1)
+    m, nt, p = principled("FX_MeterBezel", tone, metallic=0.85, rough=0.32, aniso=0.5)
+    _knob_grain(nt, p, 0.008)
+    return m
+
+def mat_meter_glass():
+    # The window's glass as the page lays it: black, with only what it reflects.
+    m, nt, p = principled("FX_MeterGlass", (0.0, 0.0, 0.0, 1), rough=0.06)
+    set_in(p, ["Specular IOR Level", "Specular"], 0.9)
+    return m
+
+def render_meter():
+    out = {}
+    # -- the cells: one LED a tile, in its mask, lit and unlit, in each colour
+    sc = fresh_scene("FX_MeterCell", 1, 1)
+    sc["ppu"] = METER_PPU
+    # ⚠ The dark studio in both variants: the same tiles on any panel.
+    world(sc, dark=True, bg_hex="090c09")
+    # A tile is a few dozen px: many samples, no denoiser (it smears a 4 px lens).
+    sc.cycles.samples = 512
+    sc.cycles.use_denoising = False
+    # Lamps sized to a cell, not a console: a small key from the top left (the glints on the
+    # lens's rounded corners) and a dim one overhead (the sheen on its face, which a camera
+    # looking straight down sees only from above).
+    area_light(sc, "Key", (-0.9, 1.1, 2.0), (0, 0, 0), 0.6, 9)
+    over = area_light(sc, "Over", (0.0, 0.2, 2.5), (0.0, 0.2, 0.0), 3.0, 2.2)
+    over.visible_camera = False
+    mask = link(sc, box("Mask", METER_TILE_W + 0.4, METER_PITCH + 0.4, 0.06, z=-0.06))
+    mask.data.materials.append(mat_meter_mask())
+    # The cell sits at the tile's foot and its gap above it (the kit's ladder: the gap above
+    # each cell), so a column of tiles stands on its first cell.
+    cell_y = -METER_PITCH / 2 + METER_CELL / 2
+    hole = link(sc, prism("LensWell", rounded_rect(LED_W + 0.04, LED_H + 0.04, 0.05), -0.03, 0.05))
+    hole.location.y = cell_y
+    boolean_cut(mask, hole)
+    lens = link(sc, prism("Lens", rounded_rect(LED_W, LED_H, 0.045), -0.03, 0.006))
+    lens.location.y = cell_y
+    bevel(lens, 0.012, 4, 30)
+    halo_bm = bmesh.new()
+    bmesh.ops.create_grid(halo_bm, x_segments=1, y_segments=1, size=0.5)
+    halo = link(sc, mesh_obj("Halo", halo_bm))
+    halo.scale = (LED_W + 0.22, LED_H + 0.3, 1.0)
+    halo.location = (0.0, cell_y + 0.02, 0.002)
+    ortho_cam(sc, METER_TILE_W, METER_PITCH)
+    tiles = {"off": {}, "on": {}}
+    for colour, hex_colour in LED_COLOURS.items():
+        for lit in (False, True):
+            lens.data.materials.clear()
+            lens.data.materials.append(mat_led(hex_colour, lit))
+            halo.data.materials.clear()
+            halo.data.materials.append(mat_led_halo(hex_colour))
+            halo.hide_render = not lit
+            state = "on" if lit else "off"
+            name = f"meter_cell_{state}_{colour}"
+            path = render_to(sc, os.path.join(OUT, name + ".png"))
+            to_webp(sc, path, quality=95)
+            tiles[state][colour] = name + ".webp"
+    # ⛔ The same LEDs ACROSS: a meter that runs left to right (a strip's level beside its name).
+    # Each cell turned on its side under the same lamps, so its light still falls from the top
+    # left; the gap after it (to its right), as the ladder's is above it.
+    across = {"off": {}, "on": {}}
+    turned = [mask, hole, lens, halo]
+    for o in turned:
+        o.rotation_euler.z = math.radians(-90)
+        o.location.x, o.location.y = o.location.y, -o.location.x
+    sc.camera.data.ortho_scale = METER_TILE_W
+    sc.render.resolution_x = int(round(METER_PITCH * METER_PPU))
+    sc.render.resolution_y = int(round(METER_TILE_W * METER_PPU))
+    for colour, hex_colour in LED_COLOURS.items():
+        for lit in (False, True):
+            lens.data.materials.clear()
+            lens.data.materials.append(mat_led(hex_colour, lit))
+            halo.data.materials.clear()
+            halo.data.materials.append(mat_led_halo(hex_colour))
+            halo.hide_render = not lit
+            state = "on" if lit else "off"
+            name = f"meter_cell_{state}_{colour}_across"
+            path = render_to(sc, os.path.join(OUT, name + ".png"))
+            to_webp(sc, path, quality=95)
+            across[state][colour] = name + ".webp"
+    out["cell"] = {
+        "tiles": tiles,
+        "across": across,
+        # page px: the tile is one cell and the gap above it, stamped up the ladder
+        "w": round(METER_TILE_W * 10), "pitch": round(METER_PITCH * 10),
+        "cell": round(METER_CELL * 10), "gap": round(METER_GAP * 10),
+        "scale": METER_SCALE,
+        "px": {"w": sc.render.resolution_x, "h": sc.render.resolution_y},
+    }
+    out["zones"] = dict(METER_ZONES)
+    out["colours"] = {k: "#" + v for k, v in LED_COLOURS.items()}
+
+    # -- the bezel: the housing round a window sunk in it; its shadow falls on the cells
+    sc = fresh_scene("FX_MeterBezel", 1, 1)
+    sc["ppu"] = METER_PPU
+    studio_lights(sc, 0.8)
+    frame = link(sc, prism("Bezel", rounded_rect(BEZEL_W, BEZEL_H, 0.32), 0.0, 0.16))
+    frame.data.materials.append(mat_meter_bezel())
+    bevel(frame, 0.05, 5, 30)
+    # the window: a chamfered cut through the frame, its floor below the frame's face
+    cut = link(sc, prism("Window", rounded_rect(WINDOW_W, WINDOW_H, 0.12), -0.1, 0.4))
+    boolean_cut(frame, cut)
+    inner = link(sc, prism("Chamfer", rounded_rect(WINDOW_W + 0.1, WINDOW_H + 0.1, 0.16), 0.13, 0.4))
+    boolean_cut(frame, inner)
+    floor = shadow_catcher(sc, size=12.0)
+    floor.location.z = 0.0
+    # On a light ground the kicker's faint second shadow, cut at the frame's edge, showed as a
+    # box round the housing: the key alone casts it there (as the keys' own layers do).
+    key_shadow_only(sc, not DARK)
+    # ⚠ And the broad lamp overhead: the housing hides part of it from every point of the
+    # frame, and its shadow dimmed the whole frame into a box on the light ground.
+    for o in sc.collection.all_objects:
+        if o.type == "LIGHT" and o.name.startswith("Top"):
+            for owner, prop in ((o.data, "use_shadow"), (getattr(o.data, "cycles", None), "cast_shadow")):
+                if owner is not None and hasattr(owner, prop):
+                    setattr(owner, prop, DARK)
+    W, H = BEZEL_W + 2 * METER_MARGIN, BEZEL_H + 2 * METER_MARGIN
+    ortho_cam(sc, W, H)
+    path = render_to(sc, os.path.join(OUT, "meter_bezel.png"))
+    to_webp(sc, path, quality=95)
+    edge = (METER_MARGIN + BEZEL_RIM) * METER_PPU
+    out["bezel"] = {
+        "file": "meter_bezel.webp", "w": sc.render.resolution_x, "h": sc.render.resolution_y,
+        # 9-slice: the frame and its margin keep their size, the window stretches
+        "slice": round(edge),
+        # how much of the slice is the shadow's margin outside the housing: a page lets it
+        # spill past the housing's box (border-image-outset)
+        "margin": round(METER_MARGIN * METER_PPU),
+        # the window inside the frame, in the render's own px: where the cells go
+        "window": {"x": round(edge), "y": round(edge),
+                   "w": round(WINDOW_W * METER_PPU), "h": round(WINDOW_H * METER_PPU)},
+    }
+
+    # -- the glass: the window's pane alone, black with its reflections (screen-blended)
+    sc = fresh_scene("FX_MeterGlass", 1, 1)
+    sc.render.film_transparent = False
+    world_light(sc, 0.0)
+    pane = link(sc, prism("Pane", rounded_rect(WINDOW_W, WINDOW_H, 0.12), 0.0, 0.02))
+    pane.data.materials.append(mat_meter_glass())
+    # A long soft lamp straight over the pane's upper part, turned across it and hidden from
+    # the camera: a camera looking straight down sees in the glass only what is above it, so
+    # this is the sheen across the window's top.
+    sheen = area_light(sc, "Sheen", (-0.1, 1.55, 3.0), (-0.1, 1.55, 0.0), 1.0, 11)
+    sheen.data.shape = "RECTANGLE"
+    sheen.data.size, sheen.data.size_y = 3.0, 0.45
+    sheen.rotation_euler.z = math.radians(32)
+    sheen.visible_camera = False
+    sc["ppu"] = METER_PPU
+    ortho_cam(sc, WINDOW_W, WINDOW_H)
+    path = render_to(sc, os.path.join(OUT, "meter_glass.png"))
+    to_webp(sc, path, quality=95)
+    out["glass"] = {
+        "file": "meter_glass.webp", "w": sc.render.resolution_x, "h": sc.render.resolution_y,
+        # ⚠ One figure in both variants: an app holds the two manifests equal but for their
+        # ground; a page that wants the light theme's glass fainter says so in its own sheet.
+        "blend": "screen", "opacity": 0.4,
+    }
+    return out
+
+# ----------------------------------------------------------------- the lamp
+# A panel's state lamp: the 8 px light beside a word (on, a warning, a stop) and in a tab. One
+# unit is 10 page px, rendered at LAMP_SCALE device px a page px; the tile keeps a page px of room
+# round the lamp for the shadow its ring casts.
+LAMP_SCALE = 4
+LAMP_PPU = 10 * LAMP_SCALE
+LAMP_R = 0.4                                        # the ring's outside: 8 px across
+LAMP_LENS_R = 0.27                                  # the lens inside it
+LAMP_TILE = 1.0                                     # 10 px: the lamp and a page px round it
+LAMP_STATES = {"on": ACCENT, "warn": LED_COLOURS["yellow"], "stop": LED_COLOURS["red"]}
+
+def mat_lamp_off():
+    # An unlit lens: smoked, glossy polymer, nearly black with a faint warmth, its dome catching
+    # the key's glint (the same lens on any panel).
+    m, nt, p = principled("FX_LampOff", (0.011, 0.012, 0.011, 1), rough=0.18, coat=0.8)
+    set_in(p, ["Coat Roughness", "Clearcoat Roughness"], 0.04)
+    return m
+
+def lamp_profile():
+    """The lens: a low dome from its centre to its rim, then down to its floor."""
+    r, top, rim = LAMP_LENS_R, 0.085, 0.035
+    prof = [(0.0, top)]
+    for i in range(1, 33):
+        u = i / 32
+        prof.append((r * u, rim + (top - rim) * (1 - u * u)))
+    prof += [(r, 0.0), (0.0, 0.0)]
+    return prof
+
+def render_lamp():
+    out = {}
+    sc = fresh_scene("FX_Lamp", 1, 1)
+    sc["ppu"] = LAMP_PPU
+    # A tile is a few dozen px: many samples, no denoiser (it smears a 3 px dome).
+    sc.cycles.samples = 512
+    sc.cycles.use_denoising = False
+    studio_lights(sc, 0.25)
+    # The ring: the meter's anodized housing in miniature, its top edge rounded, sunk round the lens.
+    ring = link(sc, prism("Ring", circle(LAMP_R, 128), 0.0, 0.07))
+    hole = link(sc, prism("RingHole", circle(LAMP_LENS_R + 0.012, 128), -0.05, 0.2))
+    boolean_cut(ring, hole)
+    bevel(ring, 0.022, 4, 30)
+    ring.data.materials.append(mat_meter_bezel())
+    socket = link(sc, prism("Socket", circle(LAMP_LENS_R + 0.02, 96), -0.01, 0.005))
+    socket.data.materials.append(mat_meter_mask())
+    lens = link(sc, lathe("Lens", lamp_profile(), segs=128))
+    floor = shadow_catcher(sc, size=4.0)
+    floor.location.z = 0.0
+    key_shadow_only(sc, not DARK)
+    ortho_cam(sc, LAMP_TILE, LAMP_TILE)
+    tiles = {}
+    for state, hex_colour in [("off", None)] + list(LAMP_STATES.items()):
+        lens.data.materials.clear()
+        lens.data.materials.append(mat_lamp_off() if hex_colour is None else mat_led(hex_colour, True))
+        name = f"lamp_{state}"
+        path = render_to(sc, os.path.join(OUT, name + ".png"))
+        to_webp(sc, path, quality=95)
+        tiles[state] = name + ".webp"
+    out["tiles"] = tiles
+    out["colours"] = {k: "#" + v for k, v in LAMP_STATES.items()}
+    # page px: the tile, and the lamp inside it (the page's 8 px box sits in the tile's middle)
+    out["tile"] = round(LAMP_TILE * 10)
+    out["lamp"] = round(2 * LAMP_R * 10)
+    out["scale"] = LAMP_SCALE
+    out["px"] = sc.render.resolution_x
+    return out
+
 # ----------------------------------------------------------------- main
 def main():
     os.makedirs(OUT, exist_ok=True)
@@ -968,6 +1433,10 @@ def main():
         meta["slider"] = render_slider()
     if want("switch"):
         meta["switch"] = render_switch()
+    if want("meter"):
+        meta["meter"] = render_meter()
+    if want("lamp"):
+        meta["lamp"] = render_lamp()
     path = os.path.join(OUT, "hardware.json")
     if ONLY and os.path.exists(path):
         with open(path) as f:
