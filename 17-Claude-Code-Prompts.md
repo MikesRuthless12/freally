@@ -1,6 +1,6 @@
 # 17 — Copy-paste prompts for Claude Code
 
-Run these from the product repo you want to change (MIDI Master, Unloop, Oscillate, or a new one). Each prompt tells Claude Code which guide to read first, so the full details come from this folder rather than from memory. Replace the `<…>` parts.
+Run these from the product repo you want to change (MIDI Master, Unloop, Wavelyne, or a new one). Each prompt tells Claude Code which guide to read first, so the full details come from this folder rather than from memory. Replace the `<…>` parts.
 
 **Tip:** start each session with prompt 0, so Claude Code finds Blender once and remembers the path for the rest of the session.
 

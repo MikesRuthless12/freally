@@ -5,7 +5,7 @@ Freally UI FX - The hardware set: faders, knobs, buttons  (Blender 4.2 LTS+)
 One scene for every Freally app's mixer hardware (Flipcopy roadmap TASK-083I;
 owner instructions 53-55, 61, 62 and 74: "VERY REALISTIC" faders, every knob,
 and the command buttons with a pressed effect - in the style of Freally
-Oscillate's mixer, at FL Studio's level of realism, never its look). Built in a
+Wavelyne's mixer, at FL Studio's level of realism, never its look). Built in a
 NEW scene - it never touches your open one - and rendered as layers on
 transparent film, so each app's ground shows through and its code moves them:
 
@@ -75,7 +75,7 @@ transparent film, so each app's ground shows through and its code moves them:
 
 Every PNG also gets a WebP beside it (alpha kept): the apps ship the WebPs.
 
-The fader law is Freally Oscillate's (src/state/mixer.ts): linear in dB from
+The fader law is Freally Wavelyne's (src/state/mixer.ts): linear in dB from
 MIN_DB (-96) to MAX_DB (+6), so unity sits at 96/102 of the travel. The printed
 marks (+6, 0, -10 ... -60, -inf) sit exactly where that law puts them, and the
 JSON records each one's pixel row - the art and the code share one table.
@@ -104,7 +104,7 @@ SAMPLES = int(arg("samples", 64))
 USE_GPU = bool(arg("gpu", False))
 ONLY    = str(arg("only", "")).split(",") if arg("only", "") else []
 
-# the fader law (Freally Oscillate's): linear in dB
+# the fader law (Freally Wavelyne's): linear in dB
 MIN_DB, MAX_DB = -96.0, 6.0
 MARKS = [6, 0, -10, -20, -30, -40, -60, None]     # None: the bottom, -inf
 PX_PER_UNIT = 300                                   # every fader layer: one scale

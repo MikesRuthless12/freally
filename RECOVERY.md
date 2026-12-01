@@ -13,7 +13,7 @@ The original folder lived only on this PC. It was deleted on **2026-11-26, Thank
 |---|---|---|
 | `renders/hardware/{dark,light}/` (`hardware.json`, `*.webp`, `*.png`, `frames/`) | the apps' sealed copies (Freally MIDI Master `public/ui/fader/`, Freally OS `assets/hardware/`) | ✅ byte for byte against each app's manifest |
 | `renders/sfx/ui/`, `ui-kit/src/fx/motion.json` | the apps' copies (identical in every app that has them) | ✅ byte for byte |
-| `renders/meters/` | Freally Oscillate `public/ui/meters/` | ✅ byte for byte |
+| `renders/meters/` | Freally Wavelyne `public/ui/meters/` | ✅ byte for byte |
 | `renders/os/` | Freally OS `assets/os/` | ✅ byte for byte |
 | `blender/fader.py` | rebuilt from the records: the 2026-11-17 version that made the current renders | ✅ exact: the same size as the snapshot's record of the file, every recorded edit replayed |
 | `blender/os_mark.py` | the records (written whole on 2026-11-19) | ✅ exact, as above |
