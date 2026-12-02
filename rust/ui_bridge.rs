@@ -90,6 +90,34 @@ impl Meters {
     }
 }
 
+/// The normalised value a `param_set` asks for, held to 0..1.
+///
+/// A missing, null or non-numeric `value` is refused. It used to read as 0:
+/// the parameter jumped to its minimum and the page was told it had worked
+/// (Gemini's review, S-4).
+fn param_value(args: &Value) -> Result<f32, String> {
+    match args.get("value").and_then(Value::as_f64) {
+        Some(v) if v.is_finite() => Ok((v as f32).clamp(0.0, 1.0)),
+        _ => Err("`param_set` needs a numeric `value` from 0 to 1".to_owned()),
+    }
+}
+
+/// The ids a `ui_frame` asks for: at most `MAX_FRAME_IDS`, read in place.
+/// It gathered every id the page sent into a new list, however many, on the
+/// host's GUI thread (S-4).
+fn frame_ids(args: &Value) -> impl Iterator<Item = &str> {
+    args.get("ids")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(Value::as_str)
+        .take(MAX_FRAME_IDS)
+}
+
+/// Most ids one `ui_frame` reads: far more than a page draws (four
+/// parameters here), and few enough that a runaway page costs nothing.
+const MAX_FRAME_IDS: usize = 64;
+
 /// Answer one of the four UI commands, or `None` if it is not ours (so the
 /// product's own dispatcher can handle it).
 pub fn handle(command: &str, args: &Value, params: &FxParams, meters: &Meters, gui: &dyn GuiContext) -> Option<Result<Value, String>> {
@@ -103,21 +131,16 @@ pub fn handle(command: &str, args: &Value, params: &FxParams, meters: &Meters, g
             match command {
                 "param_begin" => setter.begin_set_parameter(p),
                 "param_end" => setter.end_set_parameter(p),
-                _ => {
-                    let v = args.get("value").and_then(Value::as_f64).unwrap_or(0.0) as f32;
-                    setter.set_parameter_normalized(p, v.clamp(0.0, 1.0));
-                }
+                _ => match param_value(args) {
+                    Ok(v) => setter.set_parameter_normalized(p, v),
+                    Err(e) => return Some(Err(e)),
+                },
             }
             Some(Ok(Value::Null))
         }
         "ui_frame" => {
             let mut out = Map::new();
-            let ids: Vec<&str> = args
-                .get("ids")
-                .and_then(Value::as_array)
-                .map(|a| a.iter().filter_map(Value::as_str).collect())
-                .unwrap_or_default();
-            for id in ids {
+            for id in frame_ids(args) {
                 if let Some(p) = params.by_id(id) {
                     out.insert(
                         id.to_owned(),
@@ -128,5 +151,42 @@ pub fn handle(command: &str, args: &Value, params: &FxParams, meters: &Meters, g
             Some(Ok(json!({ "params": out, "meters": { "out": meters.out_peak.load(Ordering::Relaxed).min(1.0) } })))
         }
         _ => None,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// S-4 (Gemini, 2026-12-01): a `param_set` with its value missing, null
+    /// or not a number set the parameter to 0 and reported success.
+    #[test]
+    fn a_param_set_without_a_number_is_refused() {
+        for args in [
+            json!({"id": "chaos"}),
+            json!({"id": "chaos", "value": null}),
+            json!({"id": "chaos", "value": "0.5"}),
+        ] {
+            assert!(param_value(&args).is_err(), "{args}");
+        }
+        assert_eq!(param_value(&json!({"value": 0.25})), Ok(0.25));
+        assert_eq!(
+            param_value(&json!({"value": 7})),
+            Ok(1.0),
+            "held to 0..1 as before"
+        );
+    }
+
+    /// S-4: `ui_frame` gathered every id the page sent, however many, on
+    /// the host's GUI thread.
+    #[test]
+    fn a_ui_frame_reads_a_bounded_number_of_ids() {
+        let many: Vec<String> = (0..10_000).map(|i| format!("p{i}")).collect();
+        assert_eq!(frame_ids(&json!({ "ids": many })).count(), MAX_FRAME_IDS);
+        assert_eq!(
+            frame_ids(&json!({"ids": ["chaos", "wash"]})).collect::<Vec<_>>(),
+            ["chaos", "wash"]
+        );
+        assert_eq!(frame_ids(&json!({})).count(), 0);
     }
 }
