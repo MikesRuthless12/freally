@@ -1251,6 +1251,9 @@ def render_meter():
     # ⛔ The same LEDs ACROSS: a meter that runs left to right (a strip's level beside its name).
     # Each cell turned on its side under the same lamps, so its light still falls from the top
     # left; the gap after it (to its right), as the ladder's is above it.
+    # The upright tile's pixels, read before the across pass turns the frame: read
+    # after, `px` described the sideways tile (Gemini's review, B-4).
+    tile_px = {"w": sc.render.resolution_x, "h": sc.render.resolution_y}
     across = {"off": {}, "on": {}}
     turned = [mask, hole, lens, halo]
     for o in turned:
@@ -1278,7 +1281,8 @@ def render_meter():
         "w": round(METER_TILE_W * 10), "pitch": round(METER_PITCH * 10),
         "cell": round(METER_CELL * 10), "gap": round(METER_GAP * 10),
         "scale": METER_SCALE,
-        "px": {"w": sc.render.resolution_x, "h": sc.render.resolution_y},
+        "px": tile_px,
+        "across_px": {"w": sc.render.resolution_x, "h": sc.render.resolution_y},
     }
     out["zones"] = dict(METER_ZONES)
     out["colours"] = {k: "#" + v for k, v in LED_COLOURS.items()}
