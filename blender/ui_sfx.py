@@ -221,10 +221,30 @@ def render(motion_path):
         make = SOUNDS.get(move_id)
         if make is None:
             sys.exit(f"ui_sfx.py: no sound is written for the move '{move_id}' - add one to SOUNDS")
+        name = row["sound"]
+        if not plain_wav_name(name):
+            sys.exit(
+                f"ui_sfx.py: the move '{move_id}' names its sound {name!r} - "
+                "it must be a plain .wav file name, written inside --out"
+            )
         v = Voice(move_id, float(row["ms"]), sr)
         make(v)
-        out[row["sound"]] = (move_id, row["ms"], v.n, wav_bytes(finish(v), sr))
+        out[name] = (move_id, row["ms"], v.n, wav_bytes(finish(v), sr))
     return out
+
+
+def plain_wav_name(name):
+    """A plain file name ending in .wav: no folder of either kind, no drive,
+    nothing that leads out of --out. The name came from the motion table as
+    written, so a crafted table passed with --motion could overwrite any
+    file the user could write (Gemini's review, S-2)."""
+    return (
+        isinstance(name, str)
+        and len(name) > len(".wav")
+        and name.endswith(".wav")
+        and not any(c in name for c in "/\\:")
+        and name not in (".", "..")
+    )
 
 
 def sha256(data):
