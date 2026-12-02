@@ -894,20 +894,35 @@ def read_midi(path):
     data = open(path, "rb").read()
     if data[:4] != b"MThd":
         raise ValueError("not a MIDI file")
+    # A damaged or crafted file ends in a ValueError, never an IndexError, a
+    # zero division or a runaway number (Gemini's review, S-3).
+    try:
+        return _parse_midi(data)
+    except (IndexError, struct.error) as e:
+        raise ValueError("the MIDI file is cut short or damaged") from e
+
+def _parse_midi(data):
     fmt, ntrk, div = struct.unpack(">HHH", data[8:14])
+    # Ticks per beat. Zero divided by zero; the top bit means SMPTE time
+    # (frames per second), which this reader does not count in.
+    if div == 0 or div & 0x8000:
+        raise ValueError("the MIDI file's time division is not ticks per beat")
     pos, notes, bpm, timesig, names = 14, [], None, (4, 4), []
     def vlq(p):
         v = 0
-        while True:
+        for _ in range(4):  # a MIDI number is at most four bytes
             b = data[p]; p += 1
             v = (v << 7) | (b & 0x7F)
             if b < 0x80:
                 return v, p
+        raise ValueError("the MIDI file holds a number longer than four bytes")
     for _ in range(ntrk):
         while data[pos:pos + 4] != b"MTrk":
             pos += 8 + struct.unpack(">I", data[pos + 4:pos + 8])[0]
         ln = struct.unpack(">I", data[pos + 4:pos + 8])[0]
         p, end, tick, status, active = pos + 8, pos + 8 + ln, 0, 0, {}
+        if end > len(data):
+            raise ValueError("a MIDI track runs past the end of the file")
         while p < end:
             delta, p = vlq(p)
             tick += delta
@@ -917,9 +932,11 @@ def read_midi(path):
                 kind = data[p]; p += 1
                 l, p = vlq(p)
                 body = data[p:p + l]
-                if kind == 0x51 and bpm is None:
+                # A zero tempo, a zero numerator, or a denominator past a
+                # 64th note means nothing: the default stands.
+                if kind == 0x51 and bpm is None and int.from_bytes(body, "big") > 0:
                     bpm = 60_000_000 / int.from_bytes(body, "big")
-                elif kind == 0x58 and len(body) >= 2:
+                elif kind == 0x58 and len(body) >= 2 and body[0] > 0 and body[1] <= 6:
                     timesig = (body[0], 2 ** body[1])
                 elif kind == 0x03 and body:
                     names.append(body.decode("latin-1", "replace").strip())
@@ -963,9 +980,17 @@ def read_audio(path):
         cid, size = data[pos:pos + 4], struct.unpack("<I", data[pos + 4:pos + 8])[0]
         body = data[pos + 8:pos + 8 + size]
         if cid == b"fmt ":
-            tag, ch, rate, _, _, bits = struct.unpack("<HHIIHH", body[:16])
-            if tag == 0xFFFE:
-                tag = struct.unpack("<H", body[24:26])[0]
+            # A cut format chunk, or one with no channels or no rate, is a
+            # ValueError rather than a struct error or a zero division
+            # (Gemini's review, S-3).
+            try:
+                tag, ch, rate, _, _, bits = struct.unpack("<HHIIHH", body[:16])
+                if tag == 0xFFFE:
+                    tag = struct.unpack("<H", body[24:26])[0]
+            except struct.error as e:
+                raise ValueError("the WAV's format chunk is cut short") from e
+            if ch == 0 or rate == 0:
+                raise ValueError("the WAV names no channels or no sample rate")
             fmt = (tag, ch, rate, bits)
         elif cid == b"data" and fmt:
             tag, ch, rate, bits = fmt
@@ -985,11 +1010,19 @@ def read_audio(path):
         pos += 8 + size + (size & 1)
     raise ValueError("no audio data in the WAV")
 
+# The longest MIDI clip synth_midi renders: half an hour, far past any clip
+# a copier shows, and about 160 MB of samples at 22,050 Hz.
+MAX_SYNTH_SEC = 30 * 60
+
 def synth_midi(notes, bpm, rate=22050):
     """Quick additive render so a MIDI clip has a waveform to print (the real
     plugin renders through YOUR synth instead - see the .md)."""
     spb = 60.0 / bpm
     end = max(n[0] + n[1] for n in notes) * spb + 0.6
+    # The buffer is sized from the clip's last note, so one note far out (a
+    # crafted delta time) asked for terabytes (Gemini's review, S-3).
+    if end > MAX_SYNTH_SEC:
+        raise ValueError(f"the MIDI clip runs {end / 60:.0f} minutes - longer than this machine renders")
     out = np.zeros(int(end * rate) + 1, np.float32)
     for s, l, pitch, vel, *_ in notes:
         f = 440.0 * 2 ** ((pitch - 69) / 12)
