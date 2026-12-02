@@ -2,6 +2,7 @@ import { useRef, type CSSProperties } from 'react';
 import { useParam } from '../useParam';
 import { useKnobDrag } from '../useKnobDrag';
 import { useFrameLoop, approach } from '../useFrameLoop';
+import { accentColor, cssUrl } from './knobStyle';
 
 /** gear_knob.json, written by gear_knob.py. */
 export interface GearKnobMeta {
@@ -90,8 +91,8 @@ export function GearKnob({ paramId, meta, assetsBase, size = 260, label = 'WASH 
       </svg>
       <div ref={hit} tabIndex={0} role="slider" aria-label={label} style={{ position: 'absolute', left: offset, top: offset, width: size, height: size, cursor: 'ns-resize', touchAction: 'none', borderRadius: '50%' }}>
         <img src={`${assetsBase}/${meta.files.shadow}`} alt="" draggable={false} style={{ ...abs, width: size, height: size, pointerEvents: 'none', opacity: 0.8, WebkitMaskImage: 'radial-gradient(circle at 50% 50%, #000 52%, transparent 70%)', maskImage: 'radial-gradient(circle at 50% 50%, #000 52%, transparent 70%)' }} />
-        <div ref={body} style={{ ...abs, width: size, height: size, backgroundImage: `url(${assetsBase}/${meta.files.atlas})`, backgroundSize: `${meta.cols * size}px ${meta.rows * size}px`, pointerEvents: 'none' }} />
-        <img ref={pointer} src={`${assetsBase}/${meta.files.pointer}`} alt="" draggable={false} style={{ ...abs, width: size, height: size, pointerEvents: 'none', filter: `drop-shadow(0 0 ${size * 0.02}px ${meta.accent})` }} />
+        <div ref={body} style={{ ...abs, width: size, height: size, backgroundImage: cssUrl(`${assetsBase}/${meta.files.atlas}`), backgroundSize: `${meta.cols * size}px ${meta.rows * size}px`, pointerEvents: 'none' }} />
+        <img ref={pointer} src={`${assetsBase}/${meta.files.pointer}`} alt="" draggable={false} style={{ ...abs, width: size, height: size, pointerEvents: 'none', filter: `drop-shadow(0 0 ${size * 0.02}px ${accentColor(meta.accent)})` }} />
       </div>
       <div style={{ position: 'absolute', left: 0, width: box, top: box - size * 0.05, textAlign: 'center', color: '#0b0c0e', fontFamily: "'Noto Sans', system-ui, sans-serif" }}>
         <div ref={readout} style={{ fontSize: size * 0.16, fontWeight: 900, lineHeight: 1 }}>50</div>
