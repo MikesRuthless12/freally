@@ -2,7 +2,8 @@ import bpy, sys, os
 args = sys.argv[sys.argv.index("--")+1:]
 blend, out, frames = args[0], args[1], [int(f) for f in args[2].split(",")]
 w, h, spp = int(args[3]), int(args[4]), int(args[5])
-bpy.ops.wm.open_mainfile(filepath=blend)
+# never run Python embedded in the .blend (Gemini's review, S-1): render only
+bpy.ops.wm.open_mainfile(filepath=blend, load_ui=False, use_scripts=False)
 sc = bpy.data.scenes["FX_CopyMachine"]
 sc.render.resolution_x, sc.render.resolution_y = w, h
 sc.cycles.samples = spp
