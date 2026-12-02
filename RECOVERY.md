@@ -33,7 +33,7 @@ The SSD blanked these, and no other copy is on this PC:
 
 - **Chapters:** `README.md`, `02`, `04` to `10`, `14`, `15`, `16`, `18`. They were written in Claude Desktop chats, which still hold them: perhaps *Style research documentation*.
 - **Blender scripts:** `orb_passes.py`, `os.py`, `printer.py`, `vu_meter.py` (partial text in `recovery/`).
-- **The rest of `ui-kit/`:** `App.tsx`, `copier/CopyMachine.tsx`, `printer/MidiPrinter.tsx`, `room/RoomPad.tsx`, `orb/orbShaders.ts`, `print/clip.ts`, `print/loaders.ts`, `print/renderScreen.ts`, `sfx.ts`, `useKnobDrag.ts`, `useParam.ts`, `package-lock.json`, `tools/shoot.py`.
+- **The rest of `ui-kit/`:** `App.tsx`, `copier/CopyMachine.tsx`, `printer/MidiPrinter.tsx`, `room/RoomPad.tsx`, `orb/orbShaders.ts`, `print/clip.ts`, `print/loaders.ts`, `print/renderScreen.ts`, `sfx.ts`, `useKnobDrag.ts`, `useParam.ts`, `package-lock.json` (a new one was made on 2026-12-02 from `package.json`, for Gemini's review S-6; the original's exact versions are lost), `tools/shoot.py`.
 - **`ui-kit/public/assets/`:** most images and sounds (blanked or damaged). Damaged copies are kept on the owner's recovery drive, not here.
 - **`rust/clip.rs`, `rust/sfx.rs`:** Flipcopy and Unloop hold adapted versions, not copies.
 - **`images/`:** the logo sources.
