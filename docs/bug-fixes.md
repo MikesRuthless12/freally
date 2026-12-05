@@ -14,7 +14,7 @@ a fix's commit says what broke, why, and how it was fixed.
 
 ### ui-kit: a lockfile, so an install takes the same versions every time (Gemini's review, S-6)
 
-`e4e05cd`, 2026-12-02
+`31199dd`, 2026-12-02
 
 ui-kit/package.json names its dependencies with caret ranges, and its
 package-lock.json was lost with the SSD (RECOVERY.md), so each install
@@ -31,7 +31,7 @@ The ui-kit's tests pass (5).
 
 ### GearKnob: its atlas url() is quoted and escaped, and its accent must be a hex colour (Gemini's review, S-5)
 
-`5b1c133`, 2026-12-02
+`8a0ed69`, 2026-12-02
 
 GearKnob put `${assetsBase}/${meta.files.atlas}` into an unquoted CSS
 url(), and meta.accent straight into drop-shadow(). A path with a space
@@ -48,11 +48,11 @@ knobStyle.ts:
 GearKnob uses both. The img src attributes were already safe: React
 escapes attributes.
 
-(the rest: `git show 5b1c133`)
+(the rest: `git show 8a0ed69`)
 
 ### ui_bridge.rs: a param_set without a number is refused, and ui_frame reads a bounded number of ids (Gemini's review, S-4)
 
-`ade38a9`, 2026-12-02
+`19f5c35`, 2026-12-02
 
 - param_set read `value` with unwrap_or(0.0). A missing, null or
   non-numeric value (JSON turns a page's NaN into null) set the
@@ -67,11 +67,11 @@ Tests (both watched failing first, against stubs with the old
 behaviour): a value missing, null or a string is refused, 0.25 passes,
 7 is held to 1; 10,000 ids read as 64, two read as two, none as none.
 
-(the rest: `git show ade38a9`)
+(the rest: `git show 19f5c35`)
 
 ### copier.py: a damaged or crafted MIDI or WAV file ends in a ValueError, never a crash or a runaway allocation (Gemini's review, S-3)
 
-`fe6d799`, 2026-12-02
+`b809aee`, 2026-12-02
 
 The copier's readers parse the user's --source, --result and --copies
 files with no bounds checks. Each of these was watched failing first:
@@ -94,11 +94,11 @@ impossible time signature are ignored (the defaults stand). synth_midi
 refuses a clip over MAX_SYNTH_SEC (30 minutes). The WAV reader refuses
 no channels, no rate, or a cut format chunk.
 
-(the rest: `git show fe6d799`)
+(the rest: `git show b809aee`)
 
 ### ui_sfx.py: a sound's file name must stay inside --out (Gemini's review, S-2)
 
-`2985b28`, 2026-12-02
+`2bd046f`, 2026-12-02
 
 render() took each sound's output name from the motion table as written,
 and main() wrote it with os.path.join(--out, name). A crafted table
@@ -120,7 +120,7 @@ and are refused after it. The real table still renders.
 
 ### Hardware set: a meter cell's recorded pixels are the upright tile's (Gemini's review, B-4)
 
-`168b1f2`, 2026-12-02
+`9982197`, 2026-12-02
 
 render_meter renders the ladder's upright cell tiles at METER_TILE_W x
 METER_PITCH, then turns the frame for the across (left-to-right) tiles, and only
@@ -141,7 +141,7 @@ blocks). They need recovering, not coding.
 
 ### render_stills.py opens a .blend without running its embedded Python (Gemini's review, S-1)
 
-`8182825`, 2026-12-02
+`c6b2c36`, 2026-12-02
 
 bpy.ops.wm.open_mainfile(filepath=blend) honoured the user's auto-run preference, so a
 .blend passed on the command line could run its own Python drivers or registered text
@@ -153,4 +153,4 @@ parses. Reviewed by Claude (simplify, code review, security review) before this 
 
 ### Oscillate is now Freally Wavelyne: every mention renamed, the shared kits re-synced from Freally Bugs, the docs rebuilt with their translations re-keyed (owner, 2026-12-01)
 
-`19f16bc`, 2026-12-01
+`b7c2c62`, 2026-12-01
