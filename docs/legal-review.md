@@ -63,3 +63,7 @@ work, others' only under a licence that already allows the GPL-3.0 and so the AG
 ## The licence before 2026-12-04
 
 GPL-3.0-only since 2026-12-01 (`LICENSE`, the manifests' `license` fields, `README.md`). Free, forever.
+
+## The owner's personal addresses out of the history (2026-12-05)
+
+- Rewritten on 2026-12-05 at the owner's word (*"let's go ahead and do the scrub for all my apps that are public ONLY right now for my personal email addresses"*; his rule of that morning: only freallyproducts@gmail.com appears in any repository). The one branch (`main`, 14 commits): the author and committer address that was his GitHub account's personal one (28 entries) is now freallyproducts@gmail.com. The files of every commit are unchanged; every commit id changed. The old history is kept as a verified bundle on the owner's PC (`_rewrite-backups\2026-12-05\address-scrub\`), never published, with a map from old ids to new. Every local copy on his PC was rewritten the same way and checked to carry no address, so nothing pushed later can bring one back. GitHub may keep the old commits reachable by their exact id for a while; nothing links to them, and there are no forks.
